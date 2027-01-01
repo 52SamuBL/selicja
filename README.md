@@ -1,1 +1,20 @@
-# selicja
+# SelicJá
+
+Aplicativo para Windows 11 que consulta a Selic acumulada no mês (série 4390 do Banco Central) e a Selic diária (série 11), retornando percentual, fator do mês, fator acumulado no período e índice SIGEC.
+
+## Especificação
+
+- Séries mensais desde 1998; pesquisa sempre por mês e ano.
+- O último mês é sempre o anterior ao mês da consulta.
+- Cálculo do mês isolado ou fator e percentual acumulado por período de início e fim.
+- No mês de referência o fator é sempre 1, na forma do art. 37-A da Lei nº 10.522/2002.
+- Índice SIGEC, conforme a documentação de atualização do índice Selic no SIGEC (Anatel): `=ARRED((fator-1)*100; 4)`, com índice 1 para o mês corrente/de referência. O fator mensal preciso é o produto diário da série 11.
+
+## Versões
+
+- 1.0.0: consulta da série 4390, percentual e fator acumulado, instalador MSI.
+- 1.1.0: índice SIGEC a partir do fator mensal preciso (série 11).
+
+## Fonte
+
+Banco Central do Brasil, Sistema Gerenciador de Séries Temporais (SGS), séries 4390 e 11, pela interface pública de dados.

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="SelicJá" Language="1046" Version="1.1.0" Manufacturer="Samuel Barcelos de Lima" UpgradeCode="7C3A9E2B-4F1D-4A8B-9E5C-2D6F0A1B3C4D">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="Uma versão mais nova do SelicJá já está instalada." />
+    <MediaTemplate EmbedCab="yes" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="SelicJa" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ProgramMenuDir" Name="SelicJa" />
+      </Directory>
+    </Directory>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="SelicJaExe" Guid="A1B2C3D4-1111-4222-8333-444455556666" Win64="yes">
+        <File Id="SelicJaExeFile" Source="SelicJa.exe" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="ProgramMenuDir">
+      <Component Id="SelicJaShortcut" Guid="B2C3D4E5-2222-4333-8444-555566667777">
+        <Shortcut Id="SelicJaStartMenu" Name="SelicJá" Target="[INSTALLFOLDER]SelicJa.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\SelicJa" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <Feature Id="Main" Title="SelicJá" Level="1">
+      <ComponentRef Id="SelicJaExe" />
+      <ComponentRef Id="SelicJaShortcut" />
+    </Feature>
+  </Product>
+</Wix>
