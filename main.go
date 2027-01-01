@@ -99,6 +99,10 @@ func main() {
 		if fim.After(ultimo) {
 			fim = ultimo
 		}
+		if fim.After(inicio.AddDate(10, 0, 0)) {
+			status.SetText("Período máximo de consulta: 10 anos. Reduza o período.")
+			return
+		}
 		if inicio.After(fim) {
 			status.SetText("Mês inicial posterior ao mês final (o último mês é sempre o anterior ao da consulta).")
 			return
@@ -108,7 +112,19 @@ func main() {
 			regs, err := buscarSerie(4390, inicio, fim)
 			var diarios []Registro
 			if err == nil {
-				diarios, err = buscarSerie(11, inicio, fim.AddDate(0, 1, -1))
+				// A série diária aceita janela máxima de 10 anos (erro 406);
+				// buscar em janelas de até 9 anos.
+				fimDiario := fim.AddDate(0, 1, -1)
+				for ini := inicio; !ini.After(fimDiario) && err == nil; {
+					fimJanela := ini.AddDate(9, 0, -1)
+					if fimJanela.After(fimDiario) {
+						fimJanela = fimDiario
+					}
+					var parte []Registro
+					parte, err = buscarSerie(11, ini, fimJanela)
+					diarios = append(diarios, parte...)
+					ini = fimJanela.AddDate(0, 0, 1)
+				}
 			}
 			mw.Synchronize(func() {
 				if err != nil {
@@ -173,8 +189,10 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.2.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
-		MinSize:  Size{Width: 640, Height: 480},
+		Title:    "SelicJá 1.2.3 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		MinSize:  Size{Width: 760, Height: 480},
+		MaxSize:  Size{Width: 1200, Height: 900},
+		Size:     Size{Width: 900, Height: 600},
 		Layout:   VBox{},
 		Children: []Widget{
 			Composite{
@@ -182,10 +200,10 @@ func main() {
 				Children: []Widget{
 					Label{Text: "Mês inicial:"},
 					ComboBox{AssignTo: &mesIni, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: 0},
-					NumberEdit{AssignTo: &anoIni, MinValue: 1998, MaxValue: 2100, Decimals: 0, Value: 1998},
+					NumberEdit{AssignTo: &anoIni, MinValue: 1998, MaxValue: 2100, Decimals: 0},
 					Label{Text: "Mês final:"},
 					ComboBox{AssignTo: &mesFim, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: int(ultimo.Month()) - 1},
-					NumberEdit{AssignTo: &anoFim, MinValue: 1998, MaxValue: 2100, Decimals: 0, Value: float64(ultimo.Year())},
+					NumberEdit{AssignTo: &anoFim, MinValue: 1998, MaxValue: 2100, Decimals: 0},
 					ComboBox{AssignTo: &modo, Model: []string{"Mês isolado / período cheio", "Período com mês de referência (fator 1)"}, CurrentIndex: 1},
 					PushButton{Text: "Consultar", OnClicked: consultar},
 				},
@@ -209,6 +227,8 @@ func main() {
 		walk.MsgBox(nil, "SelicJá", "Erro ao abrir: "+err.Error(), walk.MsgBoxIconError)
 		return
 	}
+	anoIni.SetValue(1998)
+	anoFim.SetValue(float64(ultimo.Year()))
 	consultar()
 	mw.Run()
 }
