@@ -32,3 +32,4 @@ Análoga à do Podcaspple, por determinação de Samuel em 2027-01-01: requisito
 - 1.5.1: mês corrente fora da consulta à interface, sem erro 404.
 - 1.6.0: desenho orientado ao Windows 11 e ícone na barra de título.
 - 1.6.1: retorno à interface anterior, com ícone na barra de título.
+- 1.6.2: ícone da barra de título pelo identificador correto do recurso.

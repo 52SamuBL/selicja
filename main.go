@@ -280,7 +280,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.6.1 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.6.2 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
@@ -328,7 +328,7 @@ func main() {
 		walk.MsgBox(nil, "SelicJá", "Erro ao abrir: "+err.Error(), walk.MsgBoxIconError)
 		return
 	}
-	if icone, err := walk.NewIconFromResourceId(1); err == nil {
+	if icone, err := walk.NewIconFromResourceId(2); err == nil {
 		mw.SetIcon(icone)
 	}
 	anoIni.SetValue(float64(agora.Year()))
