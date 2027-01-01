@@ -158,9 +158,11 @@ func main() {
 		}
 		inicio := time.Date(ai, time.Month(mi), 1, 0, 0, 0, 0, time.Local)
 		fim := time.Date(af, time.Month(mf), 1, 0, 0, 0, 0, time.Local)
-		if fim.After(ultimo) {
-			fim = ultimo
+		mesCorrente := time.Date(agora.Year(), agora.Month(), 1, 0, 0, 0, 0, time.Local)
+		if fim.After(mesCorrente) {
+			fim = mesCorrente
 		}
+		incluiCorrente := fim.Equal(mesCorrente)
 		if fim.After(inicio.AddDate(10, 0, 0)) {
 			status.SetText("Período máximo de consulta: 10 anos. Reduza o período.")
 			return
@@ -237,6 +239,23 @@ func main() {
 						Sigec:      sigec,
 					})
 				}
+				if incluiCorrente {
+					// Mês da consulta: acumula com índice 1 (1,00%), na forma
+					// do art. 37-A da Lei 10.522/2002 c/c art. 61, § 3º, da
+					// Lei 9.430/1996: Selic até o mês anterior e 1% no mês
+					// do pagamento.
+					acumCorrente := 1.01
+					if len(modelo.linhas) > 0 {
+						acumCorrente = modelo.linhas[len(modelo.linhas)-1].FatorAcum * 1.01
+					}
+					modelo.linhas = append(modelo.linhas, Linha{
+						MesAno:     fmt.Sprintf("%02d/%d", int(agora.Month()), agora.Year()),
+						Percentual: 1,
+						FatorMes:   1.01,
+						FatorAcum:  acumCorrente,
+						Sigec:      1,
+					})
+				}
 				modelo.PublishRowsReset()
 				if len(modelo.linhas) > 0 {
 					ult := modelo.linhas[len(modelo.linhas)-1]
@@ -251,7 +270,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.3.3 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.4.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
