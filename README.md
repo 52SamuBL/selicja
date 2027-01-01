@@ -18,3 +18,8 @@ Aplicativo para Windows 11 que consulta a Selic acumulada no mês (série 4390 d
 ## Fonte
 
 Banco Central do Brasil, Sistema Gerenciador de Séries Temporais (SGS), séries 4390 e 11, pela interface pública de dados.
+
+## Rotina de compilação
+
+Análoga à do Podcaspple, por determinação de Samuel em 2027-01-01: requisito esquematizado com prévias aprovadas antes de programar e de compilar, só a prévia aprovada aplicada exatamente, publicação só com autorização expressa e código ao GitHub em toda versão nova. Testes em ambiente Windows dispensados por enquanto, por falta de ambiente; a conferência no aparelho dele é a prova.
+- 1.2.0: seleção de mês por nome, versão no título da janela, um único executável no arquivo compactado.

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"math"
 	"sort"
 	"strconv"
@@ -76,7 +77,8 @@ func buscarSerie(serie int, inicio, fim time.Time) ([]Registro, error) {
 func main() {
 	modelo := &Modelo{}
 	var mw *walk.MainWindow
-	var mesIni, anoIni, mesFim, anoFim *walk.NumberEdit
+	var mesIni, mesFim *walk.ComboBox
+	var anoIni, anoFim *walk.NumberEdit
 	var status *walk.Label
 	var tabela *walk.TableView
 	var modo *walk.ComboBox
@@ -86,8 +88,8 @@ func main() {
 	ultimo := time.Date(agora.Year(), agora.Month(), 1, 0, 0, 0, 0, time.Local).AddDate(0, -1, 0)
 
 	consultar := func() {
-		mi, ai := int(mesIni.Value()), int(anoIni.Value())
-		mf, af := int(mesFim.Value()), int(anoFim.Value())
+		mi, ai := mesIni.CurrentIndex()+1, int(anoIni.Value())
+		mf, af := mesFim.CurrentIndex()+1, int(anoFim.Value())
 		if ai < 1998 || af < 1998 {
 			status.SetText("A série começa em 1998. Informe anos a partir de 1998.")
 			return
@@ -171,18 +173,18 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.1.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.2.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 640, Height: 480},
 		Layout:   VBox{},
 		Children: []Widget{
 			Composite{
 				Layout: HBox{},
 				Children: []Widget{
-					Label{Text: "De (mês/ano):"},
-					NumberEdit{AssignTo: &mesIni, MinValue: 1, MaxValue: 12, Decimals: 0, Value: 1},
+					Label{Text: "Mês inicial:"},
+					ComboBox{AssignTo: &mesIni, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: 0},
 					NumberEdit{AssignTo: &anoIni, MinValue: 1998, MaxValue: 2100, Decimals: 0, Value: 1998},
-					Label{Text: "Até (mês/ano):"},
-					NumberEdit{AssignTo: &mesFim, MinValue: 1, MaxValue: 12, Decimals: 0, Value: float64(int(ultimo.Month()))},
+					Label{Text: "Mês final:"},
+					ComboBox{AssignTo: &mesFim, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: int(ultimo.Month()) - 1},
 					NumberEdit{AssignTo: &anoFim, MinValue: 1998, MaxValue: 2100, Decimals: 0, Value: float64(ultimo.Year())},
 					ComboBox{AssignTo: &modo, Model: []string{"Mês isolado / período cheio", "Período com mês de referência (fator 1)"}, CurrentIndex: 1},
 					PushButton{Text: "Consultar", OnClicked: consultar},
@@ -203,7 +205,9 @@ func main() {
 		},
 	}.Create()
 	if err != nil {
-		panic(err)
+		os.WriteFile("SelicJa-erro.txt", []byte(err.Error()), 0644)
+		walk.MsgBox(nil, "SelicJá", "Erro ao abrir: "+err.Error(), walk.MsgBoxIconError)
+		return
 	}
 	consultar()
 	mw.Run()
