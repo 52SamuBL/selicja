@@ -270,7 +270,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.4.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.5.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},

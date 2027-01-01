@@ -28,3 +28,4 @@ Análoga à do Podcaspple, por determinação de Samuel em 2027-01-01: requisito
 - 1.3.1: cópia pela área de transferência do Windows e notação brasileira (vírgula decimal).
 - 1.3.2: cópia direta com histórico do Windows (Win+V). 1.3.3: mês e ano correntes como critério inicial e final.
 - 1.4.0: mês da consulta acumula com índice 1 (1,00%), art. 37-A da Lei 10.522/2002 c/c art. 61, § 3º, da Lei 9.430/1996.
+- 1.5.0: ícone com símbolos da Anatel e do Banco Central entremeados por cifrão verde.
