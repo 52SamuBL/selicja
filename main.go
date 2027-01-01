@@ -82,10 +82,56 @@ func main() {
 	var status *walk.Label
 	var tabela *walk.TableView
 	var modo *walk.ComboBox
+	var coluna *walk.ComboBox
 
 	agora := time.Now()
 	// Último mês da série: sempre o mês anterior ao mês da consulta.
 	ultimo := time.Date(agora.Year(), agora.Month(), 1, 0, 0, 0, 0, time.Local).AddDate(0, -1, 0)
+
+	linhaTexto := func(l Linha) string {
+		return fmt.Sprintf("%s\t%.2f%%\t%.6f\t%.6f\t%.4f", l.MesAno, l.Percentual, l.FatorMes, l.FatorAcum, l.Sigec)
+	}
+	celulaTexto := func(l Linha, col int) string {
+		switch col {
+		case 0:
+			return l.MesAno
+		case 1:
+			return fmt.Sprintf("%.2f", l.Percentual)
+		case 2:
+			return fmt.Sprintf("%.6f", l.FatorMes)
+		case 3:
+			return fmt.Sprintf("%.6f", l.FatorAcum)
+		default:
+			return fmt.Sprintf("%.4f", l.Sigec)
+		}
+	}
+	copiarCelula := func() {
+		i := tabela.CurrentIndex()
+		if i < 0 || i >= len(modelo.linhas) {
+			status.SetText("Selecione uma linha na tabela para copiar a célula.")
+			return
+		}
+		texto := celulaTexto(modelo.linhas[i], coluna.CurrentIndex())
+		walk.Clipboard().SetText(texto)
+		status.SetText("Célula copiada: " + texto)
+	}
+	copiarLinha := func() {
+		i := tabela.CurrentIndex()
+		if i < 0 || i >= len(modelo.linhas) {
+			status.SetText("Selecione uma linha na tabela para copiar.")
+			return
+		}
+		walk.Clipboard().SetText(linhaTexto(modelo.linhas[i]))
+		status.SetText("Linha copiada: " + modelo.linhas[i].MesAno)
+	}
+	copiarTudo := func() {
+		var partes []string
+		for _, l := range modelo.linhas {
+			partes = append(partes, linhaTexto(l))
+		}
+		walk.Clipboard().SetText(strings.Join(partes, "\r\n"))
+		status.SetText(fmt.Sprintf("%d linhas copiadas.", len(partes)))
+	}
 
 	consultar := func() {
 		mi, ai := mesIni.CurrentIndex()+1, int(anoIni.Value())
@@ -189,7 +235,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.2.3 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.3.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
@@ -209,6 +255,16 @@ func main() {
 				},
 			},
 			Label{AssignTo: &status, Text: fmt.Sprintf("Série mensal desde 1998. Último mês disponível: %02d/%d (mês anterior ao da consulta).", int(ultimo.Month()), ultimo.Year())},
+			Composite{
+				Layout: HBox{},
+				Children: []Widget{
+					Label{Text: "Coluna:"},
+					ComboBox{AssignTo: &coluna, Model: []string{"Mês/Ano", "Percentual", "Fator do mês", "Fator acumulado", "Índice SIGEC"}, CurrentIndex: 4},
+					PushButton{Text: "Copiar célula", OnClicked: copiarCelula},
+					PushButton{Text: "Copiar linha", OnClicked: copiarLinha},
+					PushButton{Text: "Copiar tudo", OnClicked: copiarTudo},
+				},
+			},
 			TableView{
 				AssignTo: &tabela,
 				Model:    modelo,

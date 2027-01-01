@@ -24,3 +24,4 @@ Banco Central do Brasil, Sistema Gerenciador de Séries Temporais (SGS), séries
 Análoga à do Podcaspple, por determinação de Samuel em 2027-01-01: requisito esquematizado com prévias aprovadas antes de programar e de compilar, só a prévia aprovada aplicada exatamente, publicação só com autorização expressa e código ao GitHub em toda versão nova. Testes em ambiente Windows dispensados por enquanto, por falta de ambiente; a conferência no aparelho dele é a prova.
 - 1.2.0: seleção de mês por nome, versão no título da janela, um único executável no arquivo compactado.
 - 1.2.1: correção do campo de ano. 1.2.2: período máximo de 10 anos e janelas na série diária. 1.2.3: largura máxima de 1200 pixels.
+- 1.3.0: copiar célula, linha ou tudo para a área de transferência.
