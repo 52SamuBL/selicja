@@ -25,3 +25,4 @@ Análoga à do Podcaspple, por determinação de Samuel em 2027-01-01: requisito
 - 1.2.0: seleção de mês por nome, versão no título da janela, um único executável no arquivo compactado.
 - 1.2.1: correção do campo de ano. 1.2.2: período máximo de 10 anos e janelas na série diária. 1.2.3: largura máxima de 1200 pixels.
 - 1.3.0: copiar célula, linha ou tudo para a área de transferência.
+- 1.3.1: cópia pela área de transferência do Windows e notação brasileira (vírgula decimal).

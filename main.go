@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"math"
 	"sort"
 	"strconv"
@@ -35,19 +36,23 @@ type Modelo struct {
 }
 
 func (m *Modelo) RowCount() int { return len(m.linhas) }
+func br(formato string, v float64) string {
+	return strings.Replace(fmt.Sprintf(formato, v), ".", ",", 1)
+}
+
 func (m *Modelo) Value(row, col int) interface{} {
 	l := m.linhas[row]
 	switch col {
 	case 0:
 		return l.MesAno
 	case 1:
-		return fmt.Sprintf("%.2f%%", l.Percentual)
+		return br("%.2f", l.Percentual) + "%"
 	case 2:
-		return fmt.Sprintf("%.6f", l.FatorMes)
+		return br("%.6f", l.FatorMes)
 	case 3:
-		return fmt.Sprintf("%.6f", l.FatorAcum)
+		return br("%.6f", l.FatorAcum)
 	case 4:
-		return fmt.Sprintf("%.4f", l.Sigec)
+		return br("%.4f", l.Sigec)
 	}
 	return ""
 }
@@ -88,21 +93,30 @@ func main() {
 	// Último mês da série: sempre o mês anterior ao mês da consulta.
 	ultimo := time.Date(agora.Year(), agora.Month(), 1, 0, 0, 0, 0, time.Local).AddDate(0, -1, 0)
 
+	copiar := func(texto string) bool {
+		cmd := exec.Command("clip")
+		cmd.Stdin = strings.NewReader(texto)
+		if err := cmd.Run(); err != nil {
+			status.SetText("Erro ao copiar: " + err.Error())
+			return false
+		}
+		return true
+	}
 	linhaTexto := func(l Linha) string {
-		return fmt.Sprintf("%s\t%.2f%%\t%.6f\t%.6f\t%.4f", l.MesAno, l.Percentual, l.FatorMes, l.FatorAcum, l.Sigec)
+		return fmt.Sprintf("%s\t%s%%\t%s\t%s\t%s", l.MesAno, br("%.2f", l.Percentual), br("%.6f", l.FatorMes), br("%.6f", l.FatorAcum), br("%.4f", l.Sigec))
 	}
 	celulaTexto := func(l Linha, col int) string {
 		switch col {
 		case 0:
 			return l.MesAno
 		case 1:
-			return fmt.Sprintf("%.2f", l.Percentual)
+			return br("%.2f", l.Percentual)
 		case 2:
-			return fmt.Sprintf("%.6f", l.FatorMes)
+			return br("%.6f", l.FatorMes)
 		case 3:
-			return fmt.Sprintf("%.6f", l.FatorAcum)
+			return br("%.6f", l.FatorAcum)
 		default:
-			return fmt.Sprintf("%.4f", l.Sigec)
+			return br("%.4f", l.Sigec)
 		}
 	}
 	copiarCelula := func() {
@@ -112,8 +126,9 @@ func main() {
 			return
 		}
 		texto := celulaTexto(modelo.linhas[i], coluna.CurrentIndex())
-		walk.Clipboard().SetText(texto)
-		status.SetText("Célula copiada: " + texto)
+		if copiar(texto) {
+			status.SetText("Célula copiada: " + texto)
+		}
 	}
 	copiarLinha := func() {
 		i := tabela.CurrentIndex()
@@ -121,16 +136,18 @@ func main() {
 			status.SetText("Selecione uma linha na tabela para copiar.")
 			return
 		}
-		walk.Clipboard().SetText(linhaTexto(modelo.linhas[i]))
-		status.SetText("Linha copiada: " + modelo.linhas[i].MesAno)
+		if copiar(linhaTexto(modelo.linhas[i])) {
+			status.SetText("Linha copiada: " + modelo.linhas[i].MesAno)
+		}
 	}
 	copiarTudo := func() {
 		var partes []string
 		for _, l := range modelo.linhas {
 			partes = append(partes, linhaTexto(l))
 		}
-		walk.Clipboard().SetText(strings.Join(partes, "\r\n"))
-		status.SetText(fmt.Sprintf("%d linhas copiadas.", len(partes)))
+		if copiar(strings.Join(partes, "\r\n")) {
+			status.SetText(fmt.Sprintf("%d linhas copiadas.", len(partes)))
+		}
 	}
 
 	consultar := func() {
@@ -235,7 +252,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.3.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.3.1 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
