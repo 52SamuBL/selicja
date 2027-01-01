@@ -173,12 +173,22 @@ func main() {
 		}
 		status.SetText("Consultando o Banco Central (série 4390)...")
 		go func() {
-			regs, err := buscarSerie(4390, inicio, fim)
+			// O mês corrente não existe na interface do Banco Central:
+			// consultar só até o mês anterior e acrescentar o índice 1.
+			fimConsulta := fim
+			if incluiCorrente {
+				fimConsulta = fim.AddDate(0, -1, 0)
+			}
+			var regs []Registro
+			var err error
+			if !fimConsulta.Before(inicio) {
+				regs, err = buscarSerie(4390, inicio, fimConsulta)
+			}
 			var diarios []Registro
 			if err == nil {
 				// A série diária aceita janela máxima de 10 anos (erro 406);
 				// buscar em janelas de até 9 anos.
-				fimDiario := fim.AddDate(0, 1, -1)
+				fimDiario := fimConsulta.AddDate(0, 1, -1)
 				for ini := inicio; !ini.After(fimDiario) && err == nil; {
 					fimJanela := ini.AddDate(9, 0, -1)
 					if fimJanela.After(fimDiario) {
@@ -270,7 +280,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.5.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.5.1 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
