@@ -6,7 +6,8 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
+	"syscall"
+	"unsafe"
 	"math"
 	"sort"
 	"strconv"
@@ -94,9 +95,7 @@ func main() {
 	ultimo := time.Date(agora.Year(), agora.Month(), 1, 0, 0, 0, 0, time.Local).AddDate(0, -1, 0)
 
 	copiar := func(texto string) bool {
-		cmd := exec.Command("clip")
-		cmd.Stdin = strings.NewReader(texto)
-		if err := cmd.Run(); err != nil {
+		if err := copiarWindows(texto); err != nil {
 			status.SetText("Erro ao copiar: " + err.Error())
 			return false
 		}
@@ -252,7 +251,7 @@ func main() {
 
 	err := MainWindow{
 		AssignTo: &mw,
-		Title:    "SelicJá 1.3.1 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.3.3 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
@@ -262,10 +261,10 @@ func main() {
 				Layout: HBox{},
 				Children: []Widget{
 					Label{Text: "Mês inicial:"},
-					ComboBox{AssignTo: &mesIni, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: 0},
+					ComboBox{AssignTo: &mesIni, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: int(agora.Month()) - 1},
 					NumberEdit{AssignTo: &anoIni, MinValue: 1998, MaxValue: 2100, Decimals: 0},
 					Label{Text: "Mês final:"},
-					ComboBox{AssignTo: &mesFim, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: int(ultimo.Month()) - 1},
+					ComboBox{AssignTo: &mesFim, Model: []string{"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"}, CurrentIndex: int(agora.Month()) - 1},
 					NumberEdit{AssignTo: &anoFim, MinValue: 1998, MaxValue: 2100, Decimals: 0},
 					ComboBox{AssignTo: &modo, Model: []string{"Mês isolado / período cheio", "Período com mês de referência (fator 1)"}, CurrentIndex: 1},
 					PushButton{Text: "Consultar", OnClicked: consultar},
@@ -300,8 +299,51 @@ func main() {
 		walk.MsgBox(nil, "SelicJá", "Erro ao abrir: "+err.Error(), walk.MsgBoxIconError)
 		return
 	}
-	anoIni.SetValue(1998)
-	anoFim.SetValue(float64(ultimo.Year()))
-	consultar()
+	anoIni.SetValue(float64(agora.Year()))
+	anoFim.SetValue(float64(agora.Year()))
 	mw.Run()
+}
+
+// copiarWindows grava CF_UNICODETEXT e o formato de histórico, para o texto
+// aparecer no atalho da área de transferência (Win+V) do Windows 10/11.
+func copiarWindows(texto string) error {
+	user32 := syscall.NewLazyDLL("user32.dll")
+	kernel32 := syscall.NewLazyDLL("kernel32.dll")
+	open := user32.NewProc("OpenClipboard")
+	close_ := user32.NewProc("CloseClipboard")
+	empty := user32.NewProc("EmptyClipboard")
+	setData := user32.NewProc("SetClipboardData")
+	register := user32.NewProc("RegisterClipboardFormatW")
+	alloc := kernel32.NewProc("GlobalAlloc")
+	lock := kernel32.NewProc("GlobalLock")
+	unlock := kernel32.NewProc("GlobalUnlock")
+	if r, _, err := open.Call(0); r == 0 {
+		return err
+	}
+	defer close_.Call()
+	empty.Call()
+	utf16, err := syscall.UTF16FromString(texto)
+	if err != nil {
+		return err
+	}
+	h, _, _ := alloc.Call(0x0002, uintptr(len(utf16)*2))
+	if h == 0 {
+		return fmt.Errorf("GlobalAlloc falhou")
+	}
+	ptr, _, _ := lock.Call(h)
+	copy((*[1 << 20]uint16)(unsafe.Pointer(ptr))[:len(utf16)], utf16)
+	unlock.Call(h)
+	if r, _, err := setData.Call(13, h); r == 0 { // CF_UNICODETEXT
+		return err
+	}
+	nome, _ := syscall.UTF16PtrFromString("CanIncludeInClipboardHistory")
+	formato, _, _ := register.Call(uintptr(unsafe.Pointer(nome)))
+	if formato != 0 {
+		h2, _, _ := alloc.Call(0x0002, 4)
+		ptr2, _, _ := lock.Call(h2)
+		*(*uint32)(unsafe.Pointer(ptr2)) = 1
+		unlock.Call(h2)
+		setData.Call(formato, h2)
+	}
+	return nil
 }
