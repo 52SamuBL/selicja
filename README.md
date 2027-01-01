@@ -33,3 +33,8 @@ Análoga à do Podcaspple, por determinação de Samuel em 2027-01-01: requisito
 - 1.6.0: desenho orientado ao Windows 11 e ícone na barra de título.
 - 1.6.1: retorno à interface anterior, com ícone na barra de título.
 - 1.6.2: ícone da barra de título pelo identificador correto do recurso.
+
+## Rotina de teste (Samuel, 2027-01-01)
+Wine como ambiente de teste auditável antes de disponibilizar o arquivo para baixar, rotina igual à do Podcaspple: requisito esquematizado, prévia aprovada, testes próprios no Wine com captura de evidência, publicação só com autorização expressa, código ao GitHub em toda versão nova. Wine não é Windows 11: desenho pode divergir e isso é declarado.
+Visual pretendido: fundo com mescla da cor de fundo e semitransparência, cores claras, tabelas discerníveis, como FluentFlyout e Calendário nas capturas de Samuel.
+- 1.7.0: fundo em tom claro da cor do tema do Windows, testado no Wine.

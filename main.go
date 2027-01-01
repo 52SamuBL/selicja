@@ -80,6 +80,33 @@ func buscarSerie(serie int, inicio, fim time.Time) ([]Registro, error) {
 	return regs, nil
 }
 
+// corDoTema lê a cor de destaque do tema do Windows e devolve um tom claro dela.
+func corDoTema() walk.Color {
+	advapi := syscall.NewLazyDLL("advapi32.dll")
+	abrir := advapi.NewProc("RegOpenKeyExW")
+	ler := advapi.NewProc("RegQueryValueExW")
+	fechar := advapi.NewProc("RegCloseKey")
+	caminho, _ := syscall.UTF16PtrFromString(`Software\Microsoft\Windows\DWM`)
+	var chave uintptr
+	r, _, _ := abrir.Call(uintptr(0x80000001), uintptr(unsafe.Pointer(caminho)), 0, 0x20019, uintptr(unsafe.Pointer(&chave)))
+	if r != 0 {
+		return walk.RGB(246, 248, 232)
+	}
+	defer fechar.Call(chave)
+	nome, _ := syscall.UTF16PtrFromString("AccentColor")
+	var valor uint32
+	tamanho := uint32(4)
+	r, _, _ = ler.Call(chave, uintptr(unsafe.Pointer(nome)), 0, 0, uintptr(unsafe.Pointer(&valor)), uintptr(unsafe.Pointer(&tamanho)))
+	if r != 0 {
+		return walk.RGB(246, 248, 232)
+	}
+	vermelho := float64(valor & 0xFF)
+	verde := float64((valor >> 8) & 0xFF)
+	azul := float64((valor >> 16) & 0xFF)
+	claro := func(c float64) byte { return byte(c + (255-c)*0.88) }
+	return walk.RGB(claro(vermelho), claro(verde), claro(azul))
+}
+
 func main() {
 	modelo := &Modelo{}
 	var mw *walk.MainWindow
@@ -278,9 +305,11 @@ func main() {
 		}()
 	}
 
+	corTema := corDoTema()
 	err := MainWindow{
+		Background: SolidColorBrush{Color: corTema},
 		AssignTo: &mw,
-		Title:    "SelicJá 1.6.2 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
+		Title:    "SelicJá 1.7.0 — Selic e índice SIGEC (séries 4390 e 11 do Banco Central)",
 		MinSize:  Size{Width: 760, Height: 480},
 		MaxSize:  Size{Width: 1200, Height: 900},
 		Size:     Size{Width: 900, Height: 600},
